@@ -1,0 +1,784 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Book Plagiarisme - Kardi</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #101f33, #1c4552);
+    min-height: 100vh;
+    color: #263746;
+}
+
+.navbar {
+    background: #10253c;
+}
+
+.navbar-brand {
+    color: white !important;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.main-container {
+    padding: 35px 15px;
+}
+
+.book-title {
+    color: white;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.book-title h2 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+}
+
+.book-title p {
+    color: #c5d6dc;
+}
+
+/* AREA BUKU */
+.book-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 2000px;
+}
+
+.book {
+    width: 420px;
+    height: 590px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+}
+
+.page {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    background: #fffdf8;
+    border-radius: 5px 12px 12px 5px;
+    transform-origin: left;
+    transition: transform 0.8s ease;
+    transform-style: preserve-3d;
+    box-shadow: 0 8px 25px rgba(0,0,0,.25);
+    overflow: hidden;
+}
+
+.page.flipped {
+    transform: rotateY(-180deg);
+}
+
+.page-front,
+.page-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    padding: 35px;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.page-back {
+    transform: rotateY(180deg);
+    background: #f8f6ef;
+}
+
+.page h2 {
+    font-family: 'Playfair Display', serif;
+    color: #174e5a;
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.page h3 {
+    font-size: 17px;
+    color: #1b7774;
+    font-weight: 700;
+    margin-top: 15px;
+}
+
+.page p,
+.page li {
+    font-size: 12px;
+    line-height: 1.8;
+    text-align: justify;
+}
+
+.page ul,
+.page ol {
+    padding-left: 20px;
+}
+
+.page-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid #d9dedb;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #73818a;
+    letter-spacing: 1px;
+}
+
+/* SAMPUL */
+.cover {
+    background: linear-gradient(145deg, #102943, #17636a);
+    color: white;
+    justify-content: space-between;
+    text-align: left;
+}
+
+.cover .small-label {
+    color: #a9d7d0;
+    letter-spacing: 3px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.cover h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.05;
+    margin-top: 65px;
+}
+
+.cover .subtitle {
+    color: #d9e9e6;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-top: 25px;
+}
+
+.cover .author {
+    border-top: 1px solid #ffffff55;
+    padding-top: 20px;
+}
+
+.cover .author strong {
+    font-size: 23px;
+}
+
+.cover .page-footer {
+    border-color: #ffffff55;
+    color: #c3ded9;
+}
+
+.chapter-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 50px;
+    color: #d9e9e4;
+    font-weight: 700;
+}
+
+.quote {
+    border-left: 4px solid #1b7774;
+    background: #edf5f1;
+    padding: 12px;
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    margin: 15px 0;
+}
+
+/* TOMBOL */
+.controls {
+    text-align: center;
+    margin-top: 28px;
+}
+
+.controls button {
+    border-radius: 30px;
+    padding: 10px 25px;
+    font-weight: 600;
+}
+
+.page-counter {
+    color: white;
+    margin-top: 15px;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+@media(max-width: 500px) {
+    .book {
+        width: 92vw;
+        height: 570px;
+    }
+
+    .page-front,
+    .page-back {
+        padding: 25px;
+    }
+
+    .cover h1 {
+        font-size: 39px;
+    }
+
+    .page p,
+    .page li {
+        font-size: 11px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark">
+    <div class="container justify-content-center">
+        <a class="navbar-brand" href="#">KARDI | DIGITAL BOOK</a>
+    </div>
+</nav>
+
+<div class="container main-container">
+
+    <div class="book-title">
+        <h2>E-BOOK DIGITAL</h2>
+        <p>Flip halaman untuk membaca buku</p>
+    </div>
+
+    <div class="book-wrapper">
+        <div class="book" id="book">
+
+            <!-- HALAMAN 1: SAMPUL -->
+            <div class="page" style="z-index:8">
+                <div class="page-front cover">
+                    <div>
+                        <div class="small-label">PANDUAN LITERASI DIGITAL</div>
+                        <h1>PLAGIARISME</h1>
+                        <div class="subtitle">
+                            Memahami, Mencegah, dan Menghindari
+                            Plagiarisme di Era Digital
+                        </div>
+                        <p class="mt-4">
+                            Panduan Singkat Integritas Akademik bagi
+                            Pelajar, Mahasiswa, dan Penulis Digital.
+                        </p>
+                    </div>
+
+                    <div class="author">
+                        <small>DITULIS OLEH</small><br>
+                        <strong>Kardi</strong>
+                        <div class="small mt-2">Edisi 2026</div>
+                    </div>
+
+                    <div class="page-footer">
+                        <span>E-BOOK DIGITAL</span>
+                        <span>01</span>
+                    </div>
+                </div>
+                <div class="page-back">
+                    <h2>Daftar Isi</h2>
+                    <ol>
+                        <li>Pengertian Plagiarisme</li>
+                        <li>Penyebab dan Dampak Plagiarisme</li>
+                        <li>Cara Menghindari Plagiarisme</li>
+                        <li>Plagiarisme di Era Digital dan AI</li>
+                        <li>Kesimpulan dan Daftar Pustaka</li>
+                    </ol>
+                    <div class="quote">
+                        "Berkarya dengan jujur, menulis dengan tanggung jawab."
+                    </div>
+                    <div class="page-footer">
+                        <span>KARDI</span><span>02</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HALAMAN 2: BAB 1 -->
+            <div class="page" style="z-index:7">
+                <div class="page-front">
+                    <div class="chapter-number">01</div>
+                    <h2>Pengertian Plagiarisme</h2>
+
+                    <h3>1.1 Apa Itu Plagiarisme?</h3>
+                    <p>
+                        Plagiarisme adalah tindakan mengambil, menggunakan,
+                        atau menyalin gagasan, tulisan, data, maupun karya
+                        orang lain tanpa memberikan pengakuan atau
+                        mencantumkan sumber aslinya secara benar.
+                    </p>
+                    <p>
+                        Plagiarisme dapat terjadi dalam tugas sekolah,
+                        makalah, jurnal ilmiah, buku, artikel, laporan
+                        penelitian, presentasi, hingga konten digital.
+                    </p>
+
+                    <h3>1.2 Jenis-Jenis Plagiarisme</h3>
+                    <ol>
+                        <li><b>Plagiarisme langsung:</b> menyalin tulisan
+                        secara utuh tanpa mencantumkan sumber.</li>
+                        <li><b>Plagiarisme parafrasa:</b> mengganti
+                        beberapa kata dari gagasan orang lain tanpa sitasi.</li>
+                        <li><b>Plagiarisme mosaik:</b> menggabungkan
+                        potongan tulisan dari berbagai sumber tanpa atribusi.</li>
+                        <li><b>Plagiarisme diri sendiri:</b> menggunakan
+                        kembali karya lama tanpa keterbukaan yang diperlukan.</li>
+                        <li><b>Plagiarisme media:</b> memakai gambar,
+                        tabel, video, atau desain tanpa atribusi.</li>
+                    </ol>
+
+                    <div class="page-footer">
+                        <span>KARDI | PLAGIARISME</span><span>03</span>
+                    </div>
+                </div>
+
+                <div class="page-back">
+                    <h2>Mengapa Plagiarisme Harus Dihindari?</h2>
+                    <p>
+                        Plagiarisme harus dihindari karena dapat merugikan
+                        pencipta asli, merusak kepercayaan, menghambat
+                        kemampuan berpikir kritis, dan menurunkan kualitas
+                        pendidikan.
+                    </p>
+                    <div class="quote">
+                        Kejujuran merupakan dasar penting dalam menghasilkan
+                        karya ilmiah yang berkualitas.
+                    </div>
+                    <h3>Hal yang Perlu Diingat</h3>
+                    <p>
+                        Kemudahan menemukan informasi di internet bukan
+                        berarti semua informasi boleh digunakan tanpa
+                        menyebutkan sumbernya.
+                    </p>
+                    <div class="page-footer">
+                        <span>KARDI | PLAGIARISME</span><span>04</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HALAMAN 3: BAB 2 -->
+            <div class="page" style="z-index:6">
+                <div class="page-front">
+                    <div class="chapter-number">02</div>
+                    <h2>Penyebab dan Dampak Plagiarisme</h2>
+
+                    <h3>2.1 Penyebab Terjadinya Plagiarisme</h3>
+                    <ul>
+                        <li>Kurangnya pemahaman mengenai cara mengutip.</li>
+                        <li>Tidak mengetahui teknik parafrasa yang benar.</li>
+                        <li>Terburu-buru menyelesaikan tugas.</li>
+                        <li>Kebiasaan menyalin informasi dari internet.</li>
+                        <li>Kurangnya kemampuan mengembangkan ide sendiri.</li>
+                        <li>Tidak memahami etika akademik.</li>
+                        <li>Terlalu bergantung pada teknologi dan AI.</li>
+                    </ul>
+
+                    <h3>2.2 Dampak bagi Pelajar dan Mahasiswa</h3>
+                    <ol>
+                        <li>Menurunkan kemampuan berpikir kritis dan kreatif.</li>
+                        <li>Mendapatkan sanksi akademik.</li>
+                        <li>Merusak reputasi dan kepercayaan.</li>
+                        <li>Menghambat keterampilan menulis.</li>
+                        <li>Mengurangi pengalaman belajar mandiri.</li>
+                    </ol>
+
+                    <div class="page-footer">
+                        <span>KARDI | PLAGIARISME</span><span>05</span>
+                    </div>
+                </div>
+
+                <div class="page-back">
+                    <h2>Dampak bagi Dunia Pendidikan</h2>
+                    <ol>
+                        <li>Menurunkan kualitas karya ilmiah.</li>
+                        <li>Merugikan penulis atau peneliti asli.</li>
+                        <li>Mengurangi kepercayaan terhadap penelitian.</li>
+                        <li>Menciptakan budaya akademik yang tidak jujur.</li>
+                    </ol>
+
+                    <h3>2.3 Integritas Akademik</h3>
+                    <p>
+                        Integritas akademik adalah sikap jujur,
+                        bertanggung jawab, dan menghargai karya intelektual
+                        orang lain dalam kegiatan pendidikan dan penelitian.
+                    </p>
+                    <p>
+                        Mahasiswa harus membiasakan diri menghasilkan
+                        tugas berdasarkan pemahaman sendiri.
+                    </p>
+                    <div class="quote">
+                        Bangun reputasi sebagai penulis yang jujur dan
+                        bertanggung jawab.
+                    </div>
+
+                    <div class="page-footer">
+                        <span>KARDI | PLAGIARISME</span><span>06</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HALAMAN 4: BAB 3 -->
+            <div class="page" style="z-index:5">
+                <div class="page-front">
+                    <div class="chapter-number">03</div>
+                    <h2>Cara Menghindari Plagiarisme</h2>
+
+                    <h3>3.1 Mencantumkan Sumber</h3>
+                    <p>
+                        Setiap kali menggunakan gagasan, teori, data,
+                        atau informasi dari orang lain, penulis harus
+                        mencantumkan sumbernya.
+                    </p>
+                    <p>Sumber referensi dapat berasal dari:</p>
+                    <ul>
+                        <li>Buku.</li>
+                        <li>Jurnal ilmiah.</li>
+                        <li>Artikel penelitian.</li>
+                        <li>Situs web resmi.</li>
+                        <li>Laporan lembaga.</li>
+                        <li>Dokumen akademik.</li>
+                    </ul>
+
+                    <h3>3.2 Menggunakan Teknik Kutipan</h3>
+                    <p>
+                        Kutipan adalah penggunaan pernyataan atau kalimat
+                        yang berasal dari sumber lain. Kutipan langsung
+                        harus sesuai teks aslinya dan dilengkapi tanda
+                        kutip serta sitasi.
+                    </p>
+                    <div class="quote">
+                        Contoh ilustrasi: Menurut Sari (2022), literasi
+                        digital merupakan kemampuan penting dalam
+                        memahami informasi melalui teknologi digital.
+                    </div>
+                    <p><small>Contoh ini hanya ilustrasi. Gunakan sumber
+                    yang benar-benar dibaca.</small></p>
+
+                    <div class="page-footer">
+                        <span>KARDI | PLAGIARISME</span><span>07</span>
+                    </div>
+                </div>
+
+                <div class="page-back">
+                    <h2>Parafrasa dan Referensi</h2>
+                    <h3>3.3 Melakukan Parafrasa</h3>
+                    <p>
+                        Parafrasa merupakan teknik menyampaikan kembali
+                        gagasan orang lain menggunakan susunan kalimat
+                        sendiri tanpa mengubah makna utamanya.
+                    </p>
+                    <b>Langkah parafrasa:</b>
+                    <ol>
+                        <li>Membaca sumber sampai memahami isinya.</li>
+                        <li>Menentukan gagasan utama.</li>
+                        <li>Menulis kembali dengan bahasa sendiri.</li>
+                        <li>Membandingkan dengan sumber asli.</li>
+                        <li>Mencantumkan sumber referensi.</li>
+                    </ol>
+
+                    <h3>3.4 Aplikasi Pengelola Referensi</h3>
+                    <ul>
+                        <li>Zotero.</li>
+                        <li>Mendeley.</li>
+                        <li>EndNote.</li>
+                    </ul>
+                    <p>
+                        Aplikasi membantu menyimpan sumber dan membuat
+                        daftar pustaka, tetapi hasil sitasi tetap perlu
+                        diperiksa secara manual.
+                    </p>
+
+                    <div class="page-footer">
+                        <span>KARDI | PLAGIARISME</span><span>08</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HALAMAN 5: BAB 4 -->
+            <div class="page" style="z-index:4">
+                <div class="page-front">
+                    <div class="chapter-number">04</div>
+                    <h2>Plagiarisme di Era Digital dan AI</h2>
+
+                    <h3>4.1 Plagiarisme di Era Digital</h3>
+                    <p>
+                        Perkembangan internet memberikan kemudahan dalam
+                        mencari informasi. Namun, kemudahan tersebut juga
+                        meningkatkan risiko plagiarisme.
+                    </p>
+                    <p>
+                        Informasi yang tersedia secara daring tidak
+                        otomatis bebas digunakan. Perhatikan sumber,
+                        pencipta, lisensi, dan ketentuan izin penggunaannya.
+                    </p>
+
+                    <h3>4.2 Hubungan Plagiarisme dengan AI</h3>
+                    <p>
+                        Artificial Intelligence (AI) dapat membantu
+                        mencari ide, memahami materi, menyusun kerangka
+                        tulisan, dan memperbaiki bahasa.
+                    </p>
+                    <p>
+                        Namun, pengguna tetap bertanggung jawab terhadap
+                        isi tulisan yang dihasilkan.
+                    </p>
+
+                    <div class="page-footer">
+                        <span>KARDI | PLAGIARISME</span><span>09</span>
+                    </div>
+                </div>
+
+                <div class="page-back">
+                    <h2>Penggunaan AI yang Bertanggung Jawab</h2>
+                    <ol>
+                        <li>Periksa kembali informasi dari AI.</li>
+                        <li>Jangan langsung mempercayai semua jawaban AI.</li>
+                        <li>Pastikan referensi benar-benar ada.</li>
+                        <li>Jangan mengakui pekerjaan yang bukan proses
+                        pribadi sebagai hasil sendiri.</li>
+                        <li>Ikuti aturan penggunaan AI dari sekolah,
+                        kampus, atau penerbit.</li>
+                        <li>Ungkapkan penggunaan AI apabila diwajibkan.</li>
+                    </ol>
+
+                    <h3>4.3 Apakah AI Termasuk Plagiarisme?</h3>
+                    <p>
+                        Menggunakan AI tidak otomatis termasuk plagiarisme.
+                        Namun, penggunaannya dapat menjadi pelanggaran
+                        integritas akademik apabila bertentangan dengan
+                        aturan yang berlaku atau disembunyikan ketika
+                        wajib diungkapkan.
+                    </p>
+
+                    <h3>4.4 Memeriksa Kemiripan Tulisan</h3>
+                    <p>
+                        Hasil pemeriksaan kemiripan bukan keputusan otomatis
+                        bahwa seseorang melakukan plagiarisme. Penulis
+                        tetap harus memeriksa sumber pembanding, kutipan,
+                        dan sitasi.
+                    </p>
+
+                    <div class="page-footer">
+                        <span>KARDI | PLAGIARISME</span><span>10</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HALAMAN 6: BAB 5 -->
+            <div class="page" style="z-index:3">
+                <div class="page-front">
+                    <div class="chapter-number">05</div>
+                    <h2>Kesimpulan</h2>
+
+                    <p>
+                        Plagiarisme merupakan tindakan menggunakan karya,
+                        gagasan, atau informasi milik orang lain tanpa
+                        memberikan pengakuan yang semestinya.
+                    </p>
+                    <p>
+                        Plagiarisme dapat terjadi dalam berbagai bentuk,
+                        mulai dari menyalin tulisan secara langsung,
+                        melakukan parafrasa tanpa sitasi, menggunakan
+                        gambar tanpa atribusi, hingga menggunakan kembali
+                        karya sendiri tanpa keterbukaan yang diperlukan.
+                    </p>
+                    <p>
+                        Dalam dunia pendidikan, plagiarisme harus dihindari
+                        karena dapat merusak kejujuran akademik, menurunkan
+                        kualitas pembelajaran, dan merugikan pencipta karya
+                        asli.
+                    </p>
+                    <p>
+                        Pelajar dan mahasiswa perlu memahami cara mengutip,
+                        melakukan parafrasa, mencantumkan referensi, serta
+                        menggunakan teknologi dan AI secara bertanggung jawab.
+                    </p>
+
+                    <div class="page-footer">
+                        <span>KARDI | PLAGIARISME</span><span>11</span>
+                    </div>
+                </div>
+
+                <div class="page-back">
+                    <h2>Pesan untuk Pelajar dan Mahasiswa</h2>
+                    <div class="quote">
+                        Jadilah penulis yang jujur dan bertanggung jawab.
+                    </div>
+                    <p>
+                        Jangan hanya mengejar nilai atau menyelesaikan
+                        tugas dengan cepat, tetapi bangunlah kebiasaan
+                        belajar dan menulis secara mandiri.
+                    </p>
+                    <p>
+                        Menghargai karya orang lain merupakan bagian penting
+                        dari proses membangun ilmu pengetahuan.
+                    </p>
+
+                    <h3>Daftar Pustaka</h3>
+                    <ol>
+                        <li>American Psychological Association. (2020).
+                        <i>Publication Manual of the American Psychological
+                        Association</i> (7th ed.).</li>
+                        <li>Committee on Publication Ethics (COPE).
+                        <i>Publication Ethics Resources.</i></li>
+                        <li>Purdue Online Writing Lab.
+                        <i>Research and Citation Resources.</i></li>
+                        <li>Republik Indonesia. (2021). Permendikbudristek
+                        Nomor 39 Tahun 2021.</li>
+                        <li>UNESCO. (2023). <i>Guidance for Generative AI
+                        in Education and Research.</i></li>
+                    </ol>
+
+                    <div class="page-footer">
+                        <span>KARDI | PLAGIARISME</span><span>12</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HALAMAN 7: PENUTUP -->
+            <div class="page" style="z-index:2">
+                <div class="page-front">
+                    <h2>Tentang Penulis</h2>
+                    <div class="chapter-number">K</div>
+                    <h2>Kardi</h2>
+                    <p>
+                        Kardi merupakan penulis e-book edukasi ini.
+                        Buku ringkas ini disusun sebagai bahan pembelajaran
+                        untuk meningkatkan pemahaman mengenai plagiarisme,
+                        literasi digital, dan integritas akademik.
+                    </p>
+                    <p>
+                        E-book ini diharapkan dapat membantu pelajar,
+                        mahasiswa, dan penulis pemula dalam menghasilkan
+                        karya yang jujur, berkualitas, dan bertanggung jawab.
+                    </p>
+                    <div class="quote">
+                        "Berkarya dengan jujur, menulis dengan tanggung
+                        jawab, dan menghargai setiap pemikiran."
+                    </div>
+                    <div class="page-footer">
+                        <span>KARDI | E-BOOK DIGITAL</span><span>13</span>
+                    </div>
+                </div>
+
+                <div class="page-back cover">
+                    <div class="small-label">TERIMA KASIH TELAH MEMBACA</div>
+                    <div>
+                        <h1 style="font-size:43px">SELAMAT<br>BERKARYA</h1>
+                        <p class="subtitle">
+                            Jadilah penulis yang jujur, kreatif,
+                            dan bertanggung jawab.
+                        </p>
+                    </div>
+                    <div class="author">
+                        <small>DITULIS OLEH</small><br>
+                        <strong>Kardi</strong>
+                    </div>
+                    <div class="page-footer">
+                        <span>E-BOOK DIGITAL</span><span>14</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- NAVIGASI -->
+    <div class="controls">
+        <button class="btn btn-outline-light me-2" onclick="prevPage()">
+            ❮ Sebelumnya
+        </button>
+        <button class="btn btn-success" onclick="nextPage()">
+            Selanjutnya ❯
+        </button>
+
+        <div class="page-counter">
+            Halaman <span id="currentPage">1</span> dari 14
+        </div>
+    </div>
+
+</div>
+
+<footer class="text-center text-white py-3 mt-4"
+style="background:#10253c">
+    <small>
+        © 2026 <strong>Kardi</strong> |
+        E-Book Digital: Plagiarisme
+        <br>
+        Berkarya dengan jujur dan bertanggung jawab.
+    </small>
+</footer>
+
+<script>
+const pages = document.querySelectorAll('.page');
+let current = 0;
+const total = pages.length;
+
+function updatePage() {
+    document.getElementById('currentPage').textContent =
+        Math.min(current * 2 + 1, total * 2);
+
+    pages.forEach((page, index) => {
+        if (index < current) {
+            page.classList.add('flipped');
+            page.style.zIndex = index + 1;
+        } else {
+            page.classList.remove('flipped');
+            page.style.zIndex = total - index;
+        }
+    });
+}
+
+function nextPage() {
+    if (current < total) {
+        current++;
+        updatePage();
+    }
+}
+
+function prevPage() {
+    if (current > 0) {
+        current--;
+        updatePage();
+    }
+}
+
+// Klik buku untuk membalik halaman
+document.getElementById('book').addEventListener('click', function(e) {
+    if (e.target.closest('button')) return;
+
+    const rect = this.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+
+    if (clickX > rect.width / 2) {
+        nextPage();
+    } else {
+        prevPage();
+    }
+});
+
+// Navigasi keyboard
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight') nextPage();
+    if (e.key === 'ArrowLeft') prevPage();
+});
+
+updatePage();
+</script>
+
+</body>
+</html>
